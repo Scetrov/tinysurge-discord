@@ -243,4 +243,3 @@ func TestRunnerCronScheduleAndInMemoryDeduplication(t *testing.T) {
 		t.Fatalf("expected item 404 to be posted exactly once across ticks, got %d", len(dc.posted))
 	}
 }
-
