@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Scetrov/tinysurge-discord/security/advisories/new
+    about: Privately disclose a suspected security vulnerability instead of opening a public issue.

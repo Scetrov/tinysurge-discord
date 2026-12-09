@@ -1,0 +1,37 @@
+version: 2
+
+# Group all version updates across Go modules, GitHub Actions, and Docker base images into one weekly PR.
+multi-ecosystem-groups:
+  all-dependencies:
+    schedule:
+      interval: weekly
+      day: monday
+
+# GitHub groups security updates separately per ecosystem.
+updates:
+  - package-ecosystem: gomod
+    directory: "/"
+    multi-ecosystem-group: all-dependencies
+    patterns: ["*"]
+    groups:
+      gomod-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    multi-ecosystem-group: all-dependencies
+    patterns: ["*"]
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: "/"
+    multi-ecosystem-group: all-dependencies
+    patterns: ["*"]
+    groups:
+      docker-security:
+        applies-to: security-updates
+        patterns: ["*"]

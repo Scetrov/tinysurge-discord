@@ -1,0 +1,35 @@
+name: Bug report
+description: Report unexpected behaviour in tinysurge-discord.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. For a security vulnerability, use [private security reporting](https://github.com/Scetrov/tinysurge-discord/security/advisories/new) instead. Never include API keys, bot tokens, or private endpoints.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the container tag/digest or commit SHA, Go version (if built from source), and Miniflux version.
+      placeholder: ghcr.io/scetrov/tinysurge-discord:0.1.0, Linux amd64, Miniflux 2.3.x
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Redacted configuration variables, feed/HTML sample, or steps that trigger the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include redacted stdout/stderr log lines if available.
+    validations:
+      required: true

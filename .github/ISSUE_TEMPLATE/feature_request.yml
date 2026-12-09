@@ -1,0 +1,17 @@
+name: Feature proposal
+description: Suggest an improvement or configuration option for tinysurge-discord.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Describe what you are trying to achieve and any current limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Outline the desired behaviour, environment variable, embed change, or metric.
+    validations:
+      required: true
