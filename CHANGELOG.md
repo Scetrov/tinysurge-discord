@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
 ### Added
 
 - Cron-scheduled polling of unread entries from the Miniflux v1 REST API (`X-Auth-Token` and Basic authentication, category/feed filtering, and automatic mark-as-read after successful delivery).
