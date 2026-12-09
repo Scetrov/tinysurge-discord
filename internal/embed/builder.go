@@ -17,7 +17,6 @@ import (
 
 const (
 	maxTitleRunes       = 256
-	maxAuthorRunes      = 256
 	maxDescriptionRunes = 360
 	maxFieldValueRunes  = 1024
 	maxFooterRunes      = 2048
@@ -46,6 +45,7 @@ func Build(entry miniflux.Entry, og opengraph.Metadata) discord.Embed {
 		cleanText(entry.Title),
 		source,
 	)
+	title = stripSiteSuffix(title, cleanText(entry.Title), source, cleanText(og.SiteName), cleanText(entry.Feed.Title), siteHost, linkHost)
 	title = truncateRunes(title, maxTitleRunes)
 
 	author := normalizeAuthor(firstNonEmpty(
@@ -98,15 +98,9 @@ func Build(entry miniflux.Entry, og opengraph.Metadata) discord.Embed {
 		})
 	}
 
-	embedAuthor := &discord.EmbedAuthor{
-		Name:    truncateRunes(source, maxAuthorRunes),
-		URL:     siteURL,
-		IconURL: iconURL,
-	}
-
 	var footerParts []string
 	if entry.Feed.Category != nil {
-		if cat := cleanText(entry.Feed.Category.Title); cat != "" && !strings.EqualFold(cat, source) {
+		if cat := cleanText(entry.Feed.Category.Title); cat != "" && !strings.EqualFold(cat, source) && !strings.EqualFold(cat, "all") {
 			footerParts = append(footerParts, cat)
 		}
 	}
@@ -135,7 +129,6 @@ func Build(entry miniflux.Entry, og opengraph.Metadata) discord.Embed {
 		URL:         link,
 		Timestamp:   ts,
 		Color:       color,
-		Author:      embedAuthor,
 		Footer:      footer,
 		Fields:      fields,
 	}
@@ -374,4 +367,32 @@ func firstNonEmpty(vals ...string) string {
 		}
 	}
 	return ""
+}
+
+var titleSeparators = []string{" - ", " | ", " – ", " — ", " · ", " :: ", " « ", " » "}
+
+// stripSiteSuffix removes a trailing " - Site Name" style suffix that many
+// publishers append to their Open Graph titles. A suffix is removed when the
+// RSS title is the exact prefix of the title, or when the suffix matches a
+// known site/feed name.
+func stripSiteSuffix(title, rssTitle string, names ...string) string {
+	for _, sep := range titleSeparators {
+		idx := strings.LastIndex(title, sep)
+		if idx <= 0 {
+			continue
+		}
+		head, tail := strings.TrimSpace(title[:idx]), strings.TrimSpace(title[idx+len(sep):])
+		if head == "" {
+			continue
+		}
+		if rssTitle != "" && strings.EqualFold(head, rssTitle) {
+			return head
+		}
+		for _, n := range names {
+			if n != "" && strings.EqualFold(tail, n) {
+				return head
+			}
+		}
+	}
+	return title
 }

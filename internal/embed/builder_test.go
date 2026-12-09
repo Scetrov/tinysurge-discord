@@ -60,8 +60,11 @@ func TestBuildCombinesOpenGraphAndRSSData(t *testing.T) {
 	if got.Image == nil || got.Image.URL != og.ImageURL {
 		t.Fatalf("Image = %+v, want %q", got.Image, og.ImageURL)
 	}
-	if got.Author == nil || got.Author.Name != "SecurityWeek" || got.Author.IconURL != og.IconURL {
-		t.Fatalf("Author header = %+v", got.Author)
+	if got.Author != nil {
+		t.Errorf("expected no header author block, got %+v", got.Author)
+	}
+	if got.Footer == nil || got.Footer.IconURL != og.IconURL {
+		t.Errorf("expected site icon in footer, got %+v", got.Footer)
 	}
 	if got.Timestamp != "2026-12-09T18:30:00Z" {
 		t.Errorf("Timestamp = %q", got.Timestamp)
@@ -156,5 +159,39 @@ func TestBuildEnforcesDiscordLengthLimitsAndStripsUnsafeSchemes(t *testing.T) {
 	}
 	if got.Image == nil || got.Image.URL != "https://cdn.example.com/photo.jpg" {
 		t.Fatalf("expected safe HTTPS enclosure image after rejecting unsafe schemes, got %+v", got.Image)
+	}
+}
+
+func TestBuildStripsSiteSuffixAndHidesDefaultCategory(t *testing.T) {
+	t.Parallel()
+
+	entry := miniflux.Entry{
+		Title:       "Goroutine Leak Profiles",
+		URL:         "https://go.dev/blog/x",
+		ReadingTime: 20,
+		Feed: miniflux.Feed{
+			Title:    "The Go Blog",
+			Category: &miniflux.Category{Title: "All"},
+		},
+	}
+	got := Build(entry, opengraph.Metadata{Title: "Goroutine Leak Profiles - The Go Programming Language"})
+	if got.Title != "Goroutine Leak Profiles" {
+		t.Errorf("Title = %q", got.Title)
+	}
+	if got.Footer == nil || got.Footer.Text != "20 min read" {
+		t.Errorf("Footer = %+v", got.Footer)
+	}
+
+	// Suffix matching a known site name is stripped even when RSS title differs.
+	got = Build(miniflux.Entry{Title: "Other", URL: "https://news.example.com/a", Feed: miniflux.Feed{Title: "Example News"}},
+		opengraph.Metadata{Title: "Real Headline | Example News"})
+	if got.Title != "Real Headline" {
+		t.Errorf("Title = %q", got.Title)
+	}
+
+	// Unrelated hyphenated titles are left alone.
+	got = Build(miniflux.Entry{Title: "x", URL: "https://a.example/a"}, opengraph.Metadata{Title: "Rust - A Language Tour"})
+	if got.Title != "Rust - A Language Tour" {
+		t.Errorf("Title = %q", got.Title)
 	}
 }
