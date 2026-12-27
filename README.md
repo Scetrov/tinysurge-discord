@@ -112,7 +112,7 @@ The binary also provides `-healthcheck` (`tinysurge-discord -healthcheck`), used
 
 ## Build and verify locally
 
-Requires Go 1.26 or newer:
+Requires Go 1.27.5 or newer:
 
 ```sh
 CGO_ENABLED=0 go build -trimpath -o tinysurge-discord ./cmd/tinysurge-discord
